@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -322,8 +321,13 @@ document.getElementById("businessForm").addEventListener("submit",async function
 
 async function loadApprovedBusinesses(){
  const grid = document.getElementById("businessGrid");
+
  try{
-  const q = query(collection(db,"businesses"),where("status","==","approved"));
+  const q = query(
+   collection(db,"businesses"),
+   where("status","==","approved")
+  );
+
   const snapshot = await getDocs(q);
   grid.innerHTML = "";
 
@@ -334,6 +338,7 @@ async function loadApprovedBusinesses(){
 
   snapshot.forEach(doc=>{
    const b = doc.data();
+
    const card = document.createElement("div");
    card.className = "card business-card";
 
@@ -341,22 +346,52 @@ async function loadApprovedBusinesses(){
    title.textContent = b.businessName || "Business";
 
    const category = document.createElement("p");
-   category.textContent = b.category || "";
+   category.textContent = "Category: " + (b.category || "");
 
    const address = document.createElement("p");
-   address.textContent = b.address || "";
+   address.textContent = "📍 " + (b.address || "");
 
    const phone = document.createElement("p");
-   phone.textContent = b.phone || "";
+   phone.textContent = "📞 " + (b.phone || "");
 
-   card.append(title,category,address,phone);
+   card.append(title, category, address, phone);
+
+   if(b.description){
+    const description = document.createElement("p");
+    description.textContent = "ℹ️ " + b.description;
+    card.appendChild(description);
+   }
+
+   if(b.whatsapp){
+    const whatsappNumber = b.whatsapp.replace(/\D/g, "");
+
+    const whatsappLink = document.createElement("a");
+    whatsappLink.href = "https://wa.me/" + whatsappNumber;
+    whatsappLink.target = "_blank";
+    whatsappLink.rel = "noopener noreferrer";
+    whatsappLink.textContent = "Chat on WhatsApp";
+
+    whatsappLink.style.display = "inline-block";
+    whatsappLink.style.background = "#25D366";
+    whatsappLink.style.color = "white";
+    whatsappLink.style.padding = "10px 15px";
+    whatsappLink.style.borderRadius = "7px";
+    whatsappLink.style.textDecoration = "none";
+    whatsappLink.style.fontWeight = "bold";
+    whatsappLink.style.marginTop = "10px";
+
+    card.appendChild(whatsappLink);
+   }
+
    grid.appendChild(card);
   });
+
  }catch(error){
   grid.innerHTML = "<p>Business listings ஏற்ற முடியவில்லை.</p>";
   console.error(error);
  }
 }
+
 loadApprovedBusinesses();
 
 </script>
