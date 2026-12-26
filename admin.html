@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiruchendur Info | Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#faf8f4;color:#28221d}
+header{background:#651d2d;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:bold;color:#f3cf78}
+.logo small{display:block;font-size:12px;color:white;margin-top:4px}
+main{max-width:1100px;margin:28px auto;padding:0 16px}
+.panel{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 18px #0001;margin-bottom:20px}
+h2{color:#76283a;margin-top:0}
+input{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:7px;font-size:15px}
+label{font-weight:bold;font-size:14px}
+button{cursor:pointer;border:0;border-radius:7px;padding:11px 15px;font-weight:bold}
+.primary{background:#76283a;color:white;width:100%;margin:5px 0}
+.secondary{background:#eee;color:#333}
+.approve{background:#197b45;color:white}
+.reject{background:#a52b36;color:white}
+.status{padding:12px;background:#f7f0df;border-radius:7px;margin:12px 0;line-height:1.6;overflow-wrap:anywhere}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.business{border:1px solid #eadfce;border-radius:10px;padding:16px;background:#fffdf9}
+.business h3{margin:0 0 10px;color:#632536}
+.business p{line-height:1.5;overflow-wrap:anywhere;margin:7px 0}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.actions button{flex:1}
+.small{font-size:13px;color:#777}
+.hidden{display:none!important}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#f1e9dc;font-size:12px;font-weight:bold}
+@media(max-width:600px){header{justify-content:center;text-align:center}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">TIRUCHENDUR INFO <small>ADMIN DASHBOARD</small></div>
+ <button id="logoutBtn" class="secondary hidden">Logout</button>
+</header>
+
+<main>
+ <section class="panel" id="loginPanel">
+  <h2>Admin Login</h2>
+  <p class="small">அங்கீகரிக்கப்பட்ட Admin account மட்டும் உள்நுழைய முடியும்.</p>
+  <div id="message" class="status">Admin Email மற்றும் Password கொடுத்து Login செய்யுங்கள்.</div>
+  <label>Email Address</label>
+  <input type="email" id="email" autocomplete="username" placeholder="Admin email">
+  <label>Password</label>
+  <input type="password" id="password" autocomplete="current-password" placeholder="Password">
+  <button id="loginBtn" class="primary">Login</button>
+ </section>
+
+ <section class="panel hidden" id="dashboard">
+  <h2>Business Approval Dashboard</h2>
+  <p id="welcome" class="small"></p>
+  <div id="dashboardMessage" class="status">வணிகப் பதிவுகள் ஏற்றப்படுகின்றன...</div>
+  <h3>Pending Businesses</h3>
+  <div id="pendingList" class="list"></div>
+  <hr style="border:0;border-top:1px solid #eee;margin:24px 0">
+  <h3>Approved Businesses</h3>
+  <div id="approvedList" class="list"></div>
+  <hr style="border:0;border-top:1px solid #eee;margin:24px 0">
+  <h3>Rejected Businesses</h3>
+  <div id="rejectedList" class="list"></div>
+  <button id="refreshBtn" class="secondary" style="margin-top:18px">Refresh Listings</button>
+ </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged,
+  signOut, reload
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  getFirestore, collection, getDocs, doc, getDoc, updateDoc
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCYc3U7gK40fQLXhN7NMQXNy9EAX12n-Bk",
+ authDomain: "tiruchendur-info.firebaseapp.com",
+ projectId: "tiruchendur-info",
+ storageBucket: "tiruchendur-info.firebasestorage.app",
+ messagingSenderId: "273614523346",
+ appId: "1:273614523346:web:2b5341da6fccf864df560b"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const dashboardMessage = document.getElementById("dashboardMessage");
+const logoutBtn = document.getElementById("logoutBtn");
+
+function showLoginMessage(text){ message.textContent = text; }
+function showDashboardMessage(text){ dashboardMessage.textContent = text; }
+
+function setLoggedInView(isAdmin){
+ loginPanel.classList.toggle("hidden", isAdmin);
+ dashboard.classList.toggle("hidden", !isAdmin);
+ logoutBtn.classList.toggle("hidden", !isAdmin);
+}
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ if(!email || !password){
+  showLoginMessage("Email மற்றும் Password கொடுக்கவும்.");
+  return;
+ }
+ const btn = document.getElementById("loginBtn");
+ btn.disabled = true;
+ try{
+  const result = await signInWithEmailAndPassword(auth, email, password);
+  await reload(result.user);
+  if(!result.user.emailVerified){
+   await signOut(auth);
+   showLoginMessage("முதலில் Admin Email-ல் வந்த Verification Link-ஐ திறந்து Verify செய்யுங்கள்.");
+   return;
+  }
+  await verifyAdmin(result.user);
+ }catch(error){
+  showLoginMessage("Login Error: " + error.message);
+ }finally{
+  btn.disabled = false;
+ }
+});
+
+async function verifyAdmin(user){
+ if(!user || !user.emailVerified){
+  setLoggedInView(false);
+  return;
+ }
+ try{
+  const adminSnap = await getDoc(doc(db, "admins", user.uid));
+  if(!adminSnap.exists() || adminSnap.data().role !== "admin"){
+   await signOut(auth);
+   setLoggedInView(false);
+   showLoginMessage("இந்த Email-க்கு Admin அனுமதி இல்லை. சரியான Admin account பயன்படுத்தவும்.");
+   return;
+  }
+  setLoggedInView(true);
+  document.getElementById("welcome").textContent = "Logged in as: " + user.email;
+  await loadBusinesses();
+ }catch(error){
+  setLoggedInView(false);
+  showLoginMessage("Admin சரிபார்ப்பதில் பிழை: " + error.message);
+ }
+}
+
+onAuthStateChanged(auth, async user => {
+ if(!user){
+  setLoggedInView(false);
+  return;
+ }
+ await reload(user);
+ await verifyAdmin(user);
+});
+
+logoutBtn.addEventListener("click", async () => {
+ await signOut(auth);
+ showLoginMessage("Logout செய்யப்பட்டுவிட்டது.");
+});
+
+function makeBusinessCard(item, allowActions){
+ const b = item.data;
+ const card = document.createElement("article");
+ card.className = "business";
+
+ const title = document.createElement("h3");
+ title.textContent = b.businessName || "Business";
+ const badge = document.createElement("span");
+ badge.className = "badge";
+ badge.textContent = b.status || "unknown";
+ card.append(title, badge);
+
+ const fields = [
+  ["Category", b.category],
+  ["Phone", b.phone],
+  ["Address", b.address],
+  ["WhatsApp", b.whatsapp],
+  ["Description", b.description],
+  ["Owner Email", b.ownerEmail]
+ ];
+ fields.forEach(([label, value]) => {
+  if(value){
+   const p = document.createElement("p");
+   p.textContent = label + ": " + value;
+   card.appendChild(p);
+  }
+ });
+
+ if(allowActions){
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  const approve = document.createElement("button");
+  approve.className = "approve";
+  approve.textContent = "Approve";
+  approve.addEventListener("click", () => changeStatus(item.id, "approved", approve));
+  const reject = document.createElement("button");
+  reject.className = "reject";
+  reject.textContent = "Reject";
+  reject.addEventListener("click", () => changeStatus(item.id, "rejected", reject));
+  actions.append(approve, reject);
+  card.appendChild(actions);
+ }
+ return card;
+}
+
+async function loadBusinesses(){
+ showDashboardMessage("வணிகப் பதிவுகள் ஏற்றப்படுகின்றன...");
+ ["pendingList","approvedList","rejectedList"].forEach(id => {
+  document.getElementById(id).replaceChildren();
+ });
+ try{
+  const snapshot = await getDocs(collection(db, "businesses"));
+  const groups = {
+   pending: document.getElementById("pendingList"),
+   approved: document.getElementById("approvedList"),
+   rejected: document.getElementById("rejectedList")
+  };
+  let counts = {pending:0, approved:0, rejected:0};
+  snapshot.forEach(documentSnap => {
+   const data = documentSnap.data();
+   const status = data.status;
+   if(!groups[status]) return;
+   counts[status]++;
+   groups[status].appendChild(
+    makeBusinessCard({id:documentSnap.id, data}, status === "pending")
+   );
+  });
+  Object.entries(groups).forEach(([status, container]) => {
+   if(counts[status] === 0){
+    const empty = document.createElement("p");
+    empty.textContent = "பதிவுகள் இல்லை.";
+    container.appendChild(empty);
+   }
+  });
+  showDashboardMessage(
+   "மொத்தம் " + snapshot.size + " பதிவுகள். Pending: " + counts.pending +
+   " | Approved: " + counts.approved + " | Rejected: " + counts.rejected
+  );
+ }catch(error){
+  showDashboardMessage("பதிவுகளை ஏற்ற முடியவில்லை: " + error.message);
+ }
+}
+
+async function changeStatus(id, status, button){
+ const action = status === "approved" ? "Approve" : "Reject";
+ if(!confirm("இந்த Business-ஐ " + action + " செய்யலாமா?")) return;
+ button.disabled = true;
+ try{
+  await updateDoc(doc(db, "businesses", id), {status});
+  showDashboardMessage("Business " + action + " செய்யப்பட்டது.");
+  await loadBusinesses();
+ }catch(error){
+  showDashboardMessage("Status மாற்ற முடியவில்லை: " + error.message);
+  button.disabled = false;
+ }
+}
+
+document.getElementById("refreshBtn").addEventListener("click", loadBusinesses);
+</script>
+</body>
+</html>
