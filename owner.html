@@ -20,6 +20,7 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid
 textarea{min-height:85px;resize:vertical}
 label{font-size:14px;font-weight:bold}
 button{border:0;border-radius:8px;padding:11px 16px;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 .primary{background:#8b2638;color:#fff}
 .secondary{background:#eee4df;color:#49232a}
 .success{background:#e5f5e9;color:#17652b}
@@ -30,13 +31,18 @@ button{border:0;border-radius:8px;padding:11px 16px;font-size:15px;font-weight:b
 .info{background:#fff4d8;color:#76520a}
 .business{border:1px solid #eadfd7;border-radius:11px;padding:14px;margin:12px 0}
 .business h3{margin:0 0 8px;color:#651d2b}
-.meta{font-size:13px;color:#6e625c;line-height:1.6}
+.meta{font-size:13px;color:#6e625c;line-height:1.6;white-space:pre-line}
 .status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold;margin:5px 0 10px}
 .pending{background:#fff1c9;color:#805600}
 .approved{background:#e0f4e5;color:#17652b}
 .rejected{background:#fde4e4;color:#a02020}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .small{font-size:12px;color:#766b65;line-height:1.5}
+.photo-grid{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.photo-item{width:115px;position:relative}
+.photo-item img{width:115px;height:95px;object-fit:cover;border-radius:8px;border:1px solid #ddd}
+.photo-item button{width:100%;padding:7px;margin-top:4px;font-size:12px}
+.map-link{display:inline-block;margin:7px 0;color:#8b2638;font-weight:bold}
 footer{text-align:center;color:#756b66;font-size:12px;padding:20px}
 @media(max-width:500px){
 header h1{font-size:21px}
@@ -81,9 +87,13 @@ header h1{font-size:21px}
       <h2>Edit Business / வணிக விவரங்களை மாற்று</h2>
       <div class="message info">You can edit your business details. Approval status is controlled only by the Admin.</div>
       <div id="editMessage" class="message hidden"></div>
+
       <form id="editForm">
         <input type="hidden" id="editId">
-        <label>Business Name</label><input id="editName" required maxlength="100">
+
+        <label>Business Name</label>
+        <input id="editName" required maxlength="100">
+
         <label>Category</label>
         <select id="editCategory" required>
           <option value="">Select Category</option>
@@ -91,10 +101,38 @@ header h1{font-size:21px}
           <option>Restaurant</option><option>Medical Shop</option><option>Travel / Taxi</option>
           <option>Shopping</option><option>Other</option>
         </select>
-        <label>Phone</label><input id="editPhone" required type="tel" maxlength="20">
-        <label>Address</label><textarea id="editAddress" required maxlength="300"></textarea>
-        <label>WhatsApp Number</label><input id="editWhatsapp" type="tel" maxlength="20">
-        <label>Description</label><textarea id="editDescription" maxlength="1000"></textarea>
+
+        <label>Phone</label>
+        <input id="editPhone" required type="tel" maxlength="20">
+
+        <label>Address</label>
+        <textarea id="editAddress" required maxlength="300"></textarea>
+
+        <label>WhatsApp Number</label>
+        <input id="editWhatsapp" type="tel" maxlength="20">
+
+        <label>Description</label>
+        <textarea id="editDescription" maxlength="1000"></textarea>
+
+        <hr style="border:0;border-top:1px solid #eadfd7;margin:18px 0">
+
+        <h2 style="font-size:17px">Google Maps Location</h2>
+        <label>Google Maps Link</label>
+        <input id="editMaps" type="url" placeholder="Paste your Google Maps link">
+        <p class="small">Open Google Maps, select your business location, tap Share and copy the link here.</p>
+
+        <hr style="border:0;border-top:1px solid #eadfd7;margin:18px 0">
+
+        <h2 style="font-size:17px">Business Photos / வணிக புகைப்படங்கள்</h2>
+        <p class="small">Maximum 2 photos per business. You can keep, remove or add photos.</p>
+
+        <div id="currentPhotos" class="photo-grid"></div>
+        <div id="photoCount" class="small">0 / 2 photos</div>
+
+        <label for="newPhotos">Add New Photos</label>
+        <input id="newPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <p class="small">JPG, PNG or WebP images only. Maximum 2 photos in total.</p>
+
         <div class="actions">
           <button class="primary" type="submit" id="saveBtn">Save Changes</button>
           <button class="secondary" type="button" id="cancelEditBtn">Cancel</button>
@@ -130,6 +168,12 @@ const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
 
+// Cloudinary settings
+const CLOUDINARY_CLOUD_NAME = "c39qcbqs";
+const CLOUDINARY_UPLOAD_PRESET = "tiruchendur_business_images";
+
+let currentImages = [];
+
 function showMessage(id, text, type="info") {
   const el = $(id);
   el.textContent = text;
@@ -140,6 +184,92 @@ function clearMessage(id) {
   $(id).className = "message hidden";
 }
 
+function normalizeImages(images) {
+  if (!Array.isArray(images)) return [];
+
+  return images.map(item => {
+    if (typeof item === "string") {
+      return {url:item, publicId:""};
+    }
+    return {
+      url:item?.url || "",
+      publicId:item?.publicId || item?.public_id || ""
+    };
+  }).filter(item => item.url);
+}
+
+function updatePhotoCount() {
+  const selectedCount = $("newPhotos").files?.length || 0;
+  $("photoCount").textContent =
+    `${currentImages.length} saved photos + ${selectedCount} new selected / Maximum 2`;
+}
+
+function renderCurrentPhotos() {
+  const container = $("currentPhotos");
+  container.innerHTML = "";
+
+  currentImages.forEach((photo, index) => {
+    const item = document.createElement("div");
+    item.className = "photo-item";
+
+    const img = document.createElement("img");
+    img.src = photo.url;
+    img.alt = "Business photo";
+    img.loading = "lazy";
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "danger";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+      currentImages.splice(index, 1);
+      renderCurrentPhotos();
+      updatePhotoCount();
+    });
+
+    item.append(img, remove);
+    container.append(item);
+  });
+
+  updatePhotoCount();
+}
+
+async function uploadPhoto(file) {
+  const allowedTypes = ["image/jpeg","image/png","image/webp"];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error("Only JPG, PNG and WebP photos are allowed.");
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("Each photo must be 5 MB or smaller.");
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  formData.append("folder", "tiruchendur-businesses");
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+    {
+      method:"POST",
+      body:formData
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error?.message || "Photo upload failed.");
+  }
+
+  return {
+    url:result.secure_url,
+    publicId:result.public_id
+  };
+}
+
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   clearMessage("loginMessage");
@@ -147,11 +277,19 @@ $("loginForm").addEventListener("submit", async e => {
   $("loginBtn").textContent = "Please wait...";
 
   try {
-    const credential = await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    const credential = await signInWithEmailAndPassword(
+      auth,
+      $("email").value.trim(),
+      $("password").value
+    );
 
     if (!credential.user.emailVerified) {
       await signOut(auth);
-      showMessage("loginMessage", "Please verify your email before logging in. Check your inbox or Spam folder.", "error");
+      showMessage(
+        "loginMessage",
+        "Please verify your email before logging in. Check your inbox or Spam folder.",
+        "error"
+      );
     }
   } catch (error) {
     showMessage("loginMessage", error.message, "error");
@@ -207,13 +345,42 @@ async function loadBusinesses(uid) {
       const desc = document.createElement("p");
       desc.textContent = b.description || "";
 
+      card.append(title, badge, meta, desc);
+
+      if (b.googleMapsLink) {
+        const mapLink = document.createElement("a");
+        mapLink.className = "map-link";
+        mapLink.href = b.googleMapsLink;
+        mapLink.target = "_blank";
+        mapLink.rel = "noopener noreferrer";
+        mapLink.textContent = "📍 View Google Maps Location";
+        card.append(mapLink);
+      }
+
+      const photos = normalizeImages(b.images);
+      if (photos.length) {
+        const photoGrid = document.createElement("div");
+        photoGrid.className = "photo-grid";
+
+        photos.forEach(photo => {
+          const img = document.createElement("img");
+          img.src = photo.url;
+          img.alt = "Business photo";
+          img.loading = "lazy";
+          img.style.cssText = "width:100px;height:80px;object-fit:cover;border-radius:7px";
+          photoGrid.append(img);
+        });
+
+        card.append(photoGrid);
+      }
+
       const edit = document.createElement("button");
       edit.className = "primary";
       edit.type = "button";
       edit.textContent = "Edit Details";
       edit.addEventListener("click", () => openEditor(item.id, b));
 
-      card.append(title, badge, meta, desc, edit);
+      card.append(edit);
       $("businessList").append(card);
     });
 
@@ -230,11 +397,34 @@ function openEditor(id, b) {
   $("editAddress").value = b.address || "";
   $("editWhatsapp").value = b.whatsapp || "";
   $("editDescription").value = b.description || "";
+  $("editMaps").value = b.googleMapsLink || "";
 
+  currentImages = normalizeImages(b.images);
+  $("newPhotos").value = "";
+
+  renderCurrentPhotos();
   clearMessage("editMessage");
+
   $("editCard").classList.remove("hidden");
   $("editCard").scrollIntoView({behavior:"smooth", block:"start"});
 }
+
+$("newPhotos").addEventListener("change", () => {
+  const files = Array.from($("newPhotos").files || []);
+
+  if (currentImages.length + files.length > 2) {
+    showMessage(
+      "editMessage",
+      "Maximum 2 photos are allowed. Please select fewer photos.",
+      "error"
+    );
+    $("newPhotos").value = "";
+  } else {
+    clearMessage("editMessage");
+  }
+
+  updatePhotoCount();
+});
 
 $("editForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -247,10 +437,41 @@ $("editForm").addEventListener("submit", async e => {
     return;
   }
 
+  const mapsLink = $("editMaps").value.trim();
+
+  if (mapsLink) {
+    try {
+      const parsed = new URL(mapsLink);
+      if (!["http:","https:"].includes(parsed.protocol)) {
+        throw new Error();
+      }
+    } catch {
+      showMessage("editMessage", "Please enter a valid Google Maps URL.", "error");
+      return;
+    }
+  }
+
+  const selectedFiles = Array.from($("newPhotos").files || []);
+
+  if (currentImages.length + selectedFiles.length > 2) {
+    showMessage("editMessage", "Maximum 2 photos are allowed.", "error");
+    return;
+  }
+
   $("saveBtn").disabled = true;
   $("saveBtn").textContent = "Saving...";
 
   try {
+    const uploadedImages = [];
+
+    for (let i = 0; i < selectedFiles.length; i++) {
+      $("saveBtn").textContent = `Uploading photo ${i + 1}...`;
+      const uploaded = await uploadPhoto(selectedFiles[i]);
+      uploadedImages.push(uploaded);
+    }
+
+    const finalImages = [...currentImages, ...uploadedImages];
+
     const businessRef = doc(db, "businesses", $("editId").value);
 
     await updateDoc(businessRef, {
@@ -259,22 +480,31 @@ $("editForm").addEventListener("submit", async e => {
       phone: $("editPhone").value.trim(),
       address: $("editAddress").value.trim(),
       whatsapp: $("editWhatsapp").value.trim(),
-      description: $("editDescription").value.trim()
+      description: $("editDescription").value.trim(),
+      googleMapsLink: mapsLink,
+      images: finalImages
     });
 
-    showMessage("editMessage", "Business details updated successfully.", "info");
+    showMessage("pageMessage", "Business details updated successfully.", "info");
+    $("newPhotos").value = "";
     await loadBusinesses(user.uid);
     $("editCard").classList.add("hidden");
 
   } catch (error) {
-    showMessage("editMessage", "Could not save changes: " + error.message, "error");
+    showMessage(
+      "editMessage",
+      "Could not save changes: " + error.message,
+      "error"
+    );
   } finally {
     $("saveBtn").disabled = false;
     $("saveBtn").textContent = "Save Changes";
   }
 });
 
-$("cancelEditBtn").addEventListener("click", () => $("editCard").classList.add("hidden"));
+$("cancelEditBtn").addEventListener("click", () => {
+  $("editCard").classList.add("hidden");
+});
 
 $("refreshBtn").addEventListener("click", () => {
   if (auth.currentUser) loadBusinesses(auth.currentUser.uid);
