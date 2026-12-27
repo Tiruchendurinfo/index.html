@@ -56,6 +56,11 @@ label{font-weight:bold;font-size:14px}
 .dashboard-links a:hover{background:#4e1727}
 .business-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .business-photos img{width:100%;height:155px;object-fit:cover;border-radius:8px;background:#eee}
+.business-tools{display:grid;grid-template-columns:2fr 1fr;gap:12px;max-width:850px;margin:0 auto 22px}
+.business-tools input,.business-tools select{margin:0;background:#fff}
+.search-status{max-width:850px;margin:0 auto 15px;color:#76283a;font-weight:bold;text-align:center}
+@media(max-width:550px){.business-tools{grid-template-columns:1fr}}
+
 .location-link{display:inline-block;background:#fff1df;color:#76283a;padding:10px 13px;border-radius:7px;text-decoration:none;font-weight:bold;margin:8px 0}
 .location-link:hover{background:#f5dfc3}
 .upload-note{background:#f7f0df;padding:10px;border-radius:7px;margin:5px 0 12px}
@@ -133,6 +138,13 @@ label{font-weight:bold;font-size:14px}
   <p>Admin அனுமதி பெற்ற வணிகங்கள் இங்கே தோன்றும்.</p>
  </div>
 
+ <div class="business-tools">
+  <input type="search" id="businessSearch" placeholder="வணிகத்தின் பெயரைத் தேடுங்கள் / Search business name" aria-label="Search business name">
+  <select id="businessCategoryFilter" aria-label="Filter by category">
+   <option value="">அனைத்து வகைகளும் / All Categories</option>
+  </select>
+ </div>
+ <p class="search-status" id="businessSearchStatus" aria-live="polite"></p>
  <div class="grid" id="businessGrid">
   <p>வணிக விவரங்கள் ஏற்றப்படுகின்றன...</p>
  </div>
@@ -556,163 +568,39 @@ document.getElementById("businessForm").addEventListener("submit",async function
  }
 });
 
-async function loadApprovedBusinesses(){
+let approvedBusinessItems = [];
 
+function renderApprovedBusinesses(){
  const grid = document.getElementById("businessGrid");
+ const status = document.getElementById("businessSearchStatus");
+ const searchText = document.getElementById("businessSearch").value.trim().toLocaleLowerCase();
+ const selectedCategory = document.getElementById("businessCategoryFilter").value;
 
- try{
+ const filteredBusinesses = approvedBusinessItems.filter(item=>{
+  const b = item.data;
+  const name = (b.businessName || "").toLocaleLowerCase();
+  return (!searchText || name.includes(searchText)) &&
+         (!selectedCategory || (b.category || "") === selectedCategory);
+ });
 
-  const q = query(
-   collection(db,"businesses"),
-   where("status","==","approved")
-  );
-
-  const snapshot = await getDocs(q);
-
-  grid.innerHTML = "";
-
-  if(snapshot.empty){
-   grid.innerHTML = "<p>இதுவரை Approved Business Listings இல்லை.</p>";
-   return;
-  }
-
-  snapshot.forEach(item=>{
-
-   const b = item.data();
-
-   const card = document.createElement("div");
-   card.className = "card business-card";
-
-   const title = document.createElement("h3");
-   title.textContent = b.businessName || "Business";
-
-   const category = document.createElement("p");
-   category.textContent = "Category: " + (b.category || "");
-
-   const photos = normalizeImages(b.images);
-
-   if(photos.length){
-
-    const photoGrid = document.createElement("div");
-    photoGrid.className = "business-photos";
-
-    photos.slice(0,2).forEach(photo=>{
-
-     const img = document.createElement("img");
-     img.src = photo.url;
-     img.alt = (b.businessName || "Business") + " photo";
-     img.loading = "lazy";
-
-     photoGrid.appendChild(img);
-
-    });
-
-    card.appendChild(photoGrid);
-
-   }
-
-   const address = document.createElement("p");
-   address.textContent = "📍 " + (b.address || "");
-
-   const phone = document.createElement("p");
-   phone.textContent = "📞 " + (b.phone || "");
-
-   card.append(title,category,address,phone);
-
-   if(b.googleMapsLink && validateMapsLink(b.googleMapsLink)){
-
-    const locationLink = document.createElement("a");
-
-    locationLink.href = b.googleMapsLink;
-    locationLink.target = "_blank";
-    locationLink.rel = "noopener noreferrer";
-    locationLink.className = "location-link";
-    locationLink.textContent = "📍 View Location";
-
-    card.appendChild(locationLink);
-
-   }
-
-   if(b.description){
-
-    const description = document.createElement("p");
-    description.textContent = "ℹ️ " + b.description;
-
-    card.appendChild(description);
-
-   }
-
-   if(b.whatsapp){
-
-    const whatsappNumber = b.whatsapp.replace(/\D/g, "");
-
-    const whatsappLink = document.createElement("a");
-
-    whatsappLink.href = "https://wa.me/" + whatsappNumber;
-       whatsappLink.href = "https://wa.me/" + whatsappNumber;
-   whatsappLink.target = "_blank";
-   whatsappLink.rel = "noopener noreferrer";
-   whatsappLink.textContent = "WhatsApp Contact";
-   whatsappLink.style.display = "inline-block";
-   whatsappLink.style.background = "#e8f7ed";
-   whatsappLink.style.color = "#16813c";
-   whatsappLink.style.padding = "10px 13px";
-   whatsappLink.style.borderRadius = "7px";
-   whatsappLink.style.textDecoration = "none";
-   whatsappLink.style.fontWeight = "bold";
-
-   card.appendChild(whatsappLink);
-
-  }
-
-  grid.appendChild(card);
-
-  });
-
- }catch(error){
-
-  console.error("Business loading error:",error);
-
-  grid.innerHTML =
-   "<p>வணிக விவரங்களை ஏற்ற முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.</p>";
-
- }
-}
-
-// Load approved businesses
-loadApprovedBusinesses();
-
-// Language toggle
-window.toggleLanguage = function(){
-
- const elements = document.querySelectorAll("[data-ta][data-en]");
-
- const currentLanguage = document.documentElement.lang;
-
- if(currentLanguage === "ta"){
-
-  document.documentElement.lang = "en";
-
-  elements.forEach(element=>{
-   element.textContent = element.dataset.en;
-  });
-
-  document.querySelector(".lang").textContent = "தமிழ்";
-
- }else{
-
-  document.documentElement.lang = "ta";
-
-  elements.forEach(element=>{
-   element.textContent = element.dataset.ta;
-  });
-
-  document.querySelector(".lang").textContent = "English";
-
+ grid.innerHTML = "";
+ if(filteredBusinesses.length === 0){
+  grid.innerHTML = "<p>பொருந்தும் வணிகங்கள் எதுவும் இல்லை. வேறு பெயர் அல்லது வகையைத் தேர்வு செய்யுங்கள்.</p>";
+  status.textContent = approvedBusinessItems.length ? "0 businesses found / வணிகங்கள் எதுவும் கிடைக்கவில்லை" : "";
+  return;
  }
 
-};
-</script>
+ status.textContent = "Showing " + filteredBusinesses.length + " of " + approvedBusinessItems.length + " businesses";
 
-</body>
-</html>
+ filteredBusinesses.forEach(item=>{
+  const b = item.data;
+  const card = document.createElement("div");
+  card.className = "card business-card";
+
+  const title = document.createElement("h3");
+  title.textContent = b.businessName || "Business";
+
+  const category = document.createElement("p");
+  category.textContent = "Category: " + (b.category || "");
+
+  
