@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,9 +8,11 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f6f1ec;color:#292321;font-family:Arial,sans-serif}
-header{background:#651d2b;color:#fff;padding:20px 16px;text-align:center}
+header{background:#651d2b;color:#fff;padding:18px 16px;text-align:center}
 header h1{margin:0 0 6px;font-size:23px}
 header p{margin:0;color:#f4d9b0;font-size:14px}
+.home-btn{display:inline-block;margin-top:13px;background:#e8c16e;color:#35151d;text-decoration:none;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:bold}
+.home-btn:hover{background:#f3d58e}
 main{max-width:850px;margin:22px auto;padding:0 14px}
 .card{background:#fff;border:1px solid #eadfd7;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #32120b0c}
 h2{font-size:19px;margin:0 0 14px;color:#651d2b}
@@ -35,16 +38,23 @@ button{border:0;border-radius:8px;padding:11px 16px;font-size:15px;font-weight:b
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .small{font-size:12px;color:#766b65;line-height:1.5}
 footer{text-align:center;color:#756b66;font-size:12px;padding:20px}
+@media(max-width:500px){
+header h1{font-size:21px}
+.home-btn{width:auto}
+}
 </style>
 </head>
 <body>
+
 <header>
   <h1>திருச்செந்தூர் தகவல் மையம்</h1>
   <p>Tiruchendur Info · Business Owner Dashboard</p>
+  <a class="home-btn" href="index.html">🏠 Home</a>
 </header>
+
 <main>
   <section id="loginCard" class="card">
-    <h2>Owner Login / உரிமையாளர் உள்நுழைவு</h2>
+    <h2>Business Owner Login / வணிக உரிமையாளர் உள்நுழைவு</h2>
     <div id="loginMessage" class="message hidden"></div>
     <form id="loginForm">
       <label>Email</label>
@@ -93,6 +103,7 @@ footer{text-align:center;color:#756b66;font-size:12px;padding:20px}
     </section>
   </section>
 </main>
+
 <footer>© Tiruchendur Info · Business Owner Dashboard</footer>
 
 <script type="module">
@@ -118,16 +129,26 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
+
 function showMessage(id, text, type="info") {
-  const el = $(id); el.textContent = text; el.className = "message " + type;
+  const el = $(id);
+  el.textContent = text;
+  el.className = "message " + type;
 }
-function clearMessage(id) { $(id).className = "message hidden"; }
+
+function clearMessage(id) {
+  $(id).className = "message hidden";
+}
 
 $("loginForm").addEventListener("submit", async e => {
-  e.preventDefault(); clearMessage("loginMessage");
-  $("loginBtn").disabled = true; $("loginBtn").textContent = "Please wait...";
+  e.preventDefault();
+  clearMessage("loginMessage");
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "Please wait...";
+
   try {
     const credential = await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+
     if (!credential.user.emailVerified) {
       await signOut(auth);
       showMessage("loginMessage", "Please verify your email before logging in. Check your inbox or Spam folder.", "error");
@@ -135,7 +156,8 @@ $("loginForm").addEventListener("submit", async e => {
   } catch (error) {
     showMessage("loginMessage", error.message, "error");
   } finally {
-    $("loginBtn").disabled = false; $("loginBtn").textContent = "Login";
+    $("loginBtn").disabled = false;
+    $("loginBtn").textContent = "Login";
   }
 });
 
@@ -154,30 +176,47 @@ onAuthStateChanged(auth, async user => {
 async function loadBusinesses(uid) {
   $("businessList").innerHTML = "<p>Loading your businesses...</p>";
   clearMessage("pageMessage");
+
   try {
     const q = query(collection(db, "businesses"), where("ownerUid", "==", uid));
     const snapshot = await getDocs(q);
     $("businessList").innerHTML = "";
+
     if (snapshot.empty) {
       $("businessList").innerHTML = "<p>No business registrations found for this account.</p>";
       return;
     }
+
     snapshot.forEach(item => {
       const b = item.data();
       const status = ["pending","approved","rejected"].includes(b.status) ? b.status : "pending";
       const card = document.createElement("div");
       card.className = "business";
-      const title = document.createElement("h3"); title.textContent = b.businessName || "Business";
-      const badge = document.createElement("span"); badge.className = "status " + status;
+
+      const title = document.createElement("h3");
+      title.textContent = b.businessName || "Business";
+
+      const badge = document.createElement("span");
+      badge.className = "status " + status;
       badge.textContent = status.toUpperCase();
-      const meta = document.createElement("div"); meta.className = "meta";
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
       meta.textContent = `${b.category || ""} · ${b.phone || ""}\n${b.address || ""}`;
-      const desc = document.createElement("p"); desc.textContent = b.description || "";
-      const edit = document.createElement("button"); edit.className = "primary"; edit.type = "button"; edit.textContent = "Edit Details";
+
+      const desc = document.createElement("p");
+      desc.textContent = b.description || "";
+
+      const edit = document.createElement("button");
+      edit.className = "primary";
+      edit.type = "button";
+      edit.textContent = "Edit Details";
       edit.addEventListener("click", () => openEditor(item.id, b));
+
       card.append(title, badge, meta, desc, edit);
       $("businessList").append(card);
     });
+
   } catch (error) {
     showMessage("pageMessage", "Could not load your businesses: " + error.message, "error");
   }
@@ -191,20 +230,29 @@ function openEditor(id, b) {
   $("editAddress").value = b.address || "";
   $("editWhatsapp").value = b.whatsapp || "";
   $("editDescription").value = b.description || "";
+
   clearMessage("editMessage");
   $("editCard").classList.remove("hidden");
   $("editCard").scrollIntoView({behavior:"smooth", block:"start"});
 }
 
 $("editForm").addEventListener("submit", async e => {
-  e.preventDefault(); clearMessage("editMessage");
+  e.preventDefault();
+  clearMessage("editMessage");
+
   const user = auth.currentUser;
+
   if (!user || !user.emailVerified) {
-    showMessage("editMessage", "Please log in with your verified account again.", "error"); return;
+    showMessage("editMessage", "Please log in with your verified account again.", "error");
+    return;
   }
-  $("saveBtn").disabled = true; $("saveBtn").textContent = "Saving...";
+
+  $("saveBtn").disabled = true;
+  $("saveBtn").textContent = "Saving...";
+
   try {
     const businessRef = doc(db, "businesses", $("editId").value);
+
     await updateDoc(businessRef, {
       businessName: $("editName").value.trim(),
       category: $("editCategory").value,
@@ -213,20 +261,25 @@ $("editForm").addEventListener("submit", async e => {
       whatsapp: $("editWhatsapp").value.trim(),
       description: $("editDescription").value.trim()
     });
+
     showMessage("editMessage", "Business details updated successfully.", "info");
     await loadBusinesses(user.uid);
     $("editCard").classList.add("hidden");
+
   } catch (error) {
     showMessage("editMessage", "Could not save changes: " + error.message, "error");
   } finally {
-    $("saveBtn").disabled = false; $("saveBtn").textContent = "Save Changes";
+    $("saveBtn").disabled = false;
+    $("saveBtn").textContent = "Save Changes";
   }
 });
 
 $("cancelEditBtn").addEventListener("click", () => $("editCard").classList.add("hidden"));
+
 $("refreshBtn").addEventListener("click", () => {
   if (auth.currentUser) loadBusinesses(auth.currentUser.uid);
 });
+
 $("logoutBtn").addEventListener("click", async () => {
   await signOut(auth);
 });
