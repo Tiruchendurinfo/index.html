@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -5,14 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tiruchendur Info</title>
 <meta name="description" content="Tiruchendur local information and business directory.">
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#faf8f4;color:#28221d}
 header{background:#651d2d;color:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .logo{font-size:22px;font-weight:bold;color:#f3cf78}
 .logo small{display:block;font-size:12px;color:white}
-nav{display:flex;gap:15px;flex-wrap:wrap}
+nav{display:flex;gap:15px;flex-wrap:wrap;align-items:center}
 nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{text-decoration:underline;color:#f3cf78}
 button{cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 .lang,.btn{background:#d5ad5b;color:#35151d;border:0;padding:11px 16px;border-radius:7px;font-weight:bold}
@@ -34,6 +37,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .register{background:#642035;color:white;text-align:center;padding:40px 20px}
 .register button{background:#eac16c;border:0;padding:13px 22px;border-radius:7px;font-weight:bold}
 footer{background:#241c20;color:#eee;padding:30px;text-align:center}
+footer a{color:#e8c16e;text-decoration:none;margin:5px 9px;display:inline-block}
+footer a:hover{text-decoration:underline}
+.footer-links{margin:18px 0;line-height:2}
 .panel{background:white;padding:22px;border-radius:12px;max-width:650px;margin:20px auto;box-shadow:0 3px 18px #0001}
 .panel h2{color:#76283a}
 input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:7px;font-size:15px}
@@ -45,27 +51,37 @@ label{font-weight:bold;font-size:14px}
 .business-card h3{margin:5px 0}
 .hidden{display:none!important}
 .small{font-size:13px;color:#777}
+.dashboard-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.dashboard-links a{flex:1;min-width:180px;text-align:center;background:#76283a;color:white;text-decoration:none;padding:12px;border-radius:7px;font-weight:bold}
+.dashboard-links a:hover{background:#4e1727}
 @media(max-width:650px){
  header{justify-content:center;text-align:center}
- nav{justify-content:center}
+ nav{justify-content:center;gap:12px}
+ nav a{font-size:13px}
  .temple{grid-template-columns:1fr}
  .container{padding:30px 5%}
+ .dashboard-links{flex-direction:column}
 }
 </style>
 </head>
+
 <body>
 
 <header>
  <div class="logo">TIRUCHENDUR INFO
   <small>திருச்செந்தூர் தகவல் மையம்</small>
  </div>
+
  <nav>
   <a href="#home">Home</a>
   <a href="#temple">Temple</a>
   <a href="#places">Tourism</a>
   <a href="#business">Businesses</a>
   <a href="#register">Register</a>
+  <a href="owner.html">Business Owner Login</a>
+  <a href="admin.html">Admin Login</a>
  </nav>
+
  <button class="lang" onclick="toggleLanguage()">English</button>
 </header>
 
@@ -78,8 +94,13 @@ label{font-weight:bold;font-size:14px}
 <section class="container" id="temple">
  <div class="temple">
   <div class="temple-art">
-   <div><span>🛕</span><h2>திருச்செந்தூர்</h2>அருள்மிகு சுப்பிரமணிய சுவாமி திருக்கோவில்</div>
+   <div>
+    <span>🛕</span>
+    <h2>திருச்செந்தூர்</h2>
+    அருள்மிகு சுப்பிரமணிய சுவாமி திருக்கோவில்
+   </div>
   </div>
+
   <div>
    <h2>திருச்செந்தூர் முருகன் கோவில்</h2>
    <p>தமிழகத்தின் புகழ்பெற்ற அறுபடை வீடுகளில் ஒன்றான திருச்செந்தூர், கடற்கரையோரத்தில் அமைந்துள்ள புனிதத் தலமாகும்.</p>
@@ -88,7 +109,10 @@ label{font-weight:bold;font-size:14px}
 </section>
 
 <section class="container feature" id="places">
- <div class="heading"><h2>சுற்றுலா மற்றும் முக்கிய இடங்கள்</h2></div>
+ <div class="heading">
+  <h2>சுற்றுலா மற்றும் முக்கிய இடங்கள்</h2>
+ </div>
+
  <div class="grid">
   <div class="card"><div class="emoji">🛕</div><h3>முருகன் கோவில்</h3></div>
   <div class="card"><div class="emoji">🌊</div><h3>திருச்செந்தூர் கடற்கரை</h3></div>
@@ -102,6 +126,7 @@ label{font-weight:bold;font-size:14px}
   <h2>உள்ளூர் வணிகங்கள்</h2>
   <p>Admin அனுமதி பெற்ற வணிகங்கள் இங்கே தோன்றும்.</p>
  </div>
+
  <div class="grid" id="businessGrid">
   <p>வணிக விவரங்கள் ஏற்றப்படுகின்றன...</p>
  </div>
@@ -114,9 +139,13 @@ label{font-weight:bold;font-size:14px}
 </section>
 
 <section class="container" id="account">
+
  <div class="panel">
   <h2>Business Owner Account</h2>
-  <div id="authMessage" class="status">வணிக உரிமையாளர்கள் இங்கே கணக்கு உருவாக்கலாம் அல்லது Login செய்யலாம்.</div>
+
+  <div id="authMessage" class="status">
+   வணிக உரிமையாளர்கள் இங்கே கணக்கு உருவாக்கலாம் அல்லது Login செய்யலாம்.
+  </div>
 
   <div id="authForms">
    <label>Email Address</label>
@@ -134,6 +163,11 @@ label{font-weight:bold;font-size:14px}
    <button class="form-btn secondary" onclick="checkVerification()">I have verified my email – Refresh</button>
    <button class="form-btn secondary" onclick="logoutAccount()">Logout</button>
   </div>
+
+  <div class="dashboard-links">
+   <a href="owner.html">Business Owner Dashboard</a>
+   <a href="admin.html">Admin Dashboard</a>
+  </div>
  </div>
 
  <div class="panel hidden" id="businessFormPanel">
@@ -141,6 +175,7 @@ label{font-weight:bold;font-size:14px}
   <p class="small">Your listing will remain pending until admin approval.</p>
 
   <form id="businessForm">
+
    <label>Business Name *</label>
    <input id="businessName" required maxlength="100" placeholder="Your shop / business name">
 
@@ -171,16 +206,29 @@ label{font-weight:bold;font-size:14px}
    <button class="form-btn" type="submit">Submit Business for Approval</button>
   </form>
  </div>
+
 </section>
 
 <footer>
  <h2 style="color:#e8c16e">TIRUCHENDUR INFO</h2>
+
  <p>திருச்செந்தூரின் உள்ளூர் தகவல் மற்றும் வணிக வழிகாட்டி.</p>
+
+ <div class="footer-links">
+  <a href="#home">Home</a>
+  <a href="#business">Businesses</a>
+  <a href="owner.html">Business Owner Login</a>
+  <a href="admin.html">Admin Login</a>
+  <a href="owner.html">Business Owner Dashboard</a>
+  <a href="admin.html">Admin Dashboard</a>
+ </div>
+
  <p>About Us | Contact Us | Privacy Policy | Disclaimer</p>
  <p>© 2026 Tiruchendur Info</p>
 </footer>
 
 <script type="module">
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
@@ -213,6 +261,7 @@ function showMessage(text){
 }
 
 window.registerAccount = async function(){
+
  const email = document.getElementById("email").value.trim();
  const password = document.getElementById("password").value;
 
@@ -224,14 +273,18 @@ window.registerAccount = async function(){
  try{
   const result = await createUserWithEmailAndPassword(auth,email,password);
   await sendEmailVerification(result.user);
+
   showMessage("Account உருவாக்கப்பட்டது. உங்கள் Email-க்கு Verification Link அனுப்பப்பட்டுள்ளது. Email verify செய்த பிறகு மீண்டும் Login செய்யுங்கள்.");
+
   await signOut(auth);
+
  }catch(error){
   showMessage("Registration Error: " + error.message);
  }
 };
 
 window.loginAccount = async function(){
+
  const email = document.getElementById("email").value.trim();
  const password = document.getElementById("password").value;
 
@@ -244,7 +297,9 @@ window.loginAccount = async function(){
    await signOut(auth);
    return;
   }
+
   showMessage("Login successful!");
+
  }catch(error){
   showMessage("Login Error: " + error.message);
  }
@@ -256,8 +311,11 @@ window.logoutAccount = async function(){
 };
 
 window.checkVerification = async function(){
+
  if(!auth.currentUser) return;
+
  await reload(auth.currentUser);
+
  if(auth.currentUser.emailVerified){
   showMessage("Email verified! Business registration is now available.");
   updateAccountView(auth.currentUser);
@@ -267,68 +325,94 @@ window.checkVerification = async function(){
 };
 
 function updateAccountView(user){
+
  const logged = !!user;
+
  document.getElementById("authForms").classList.toggle("hidden",logged);
  document.getElementById("loggedIn").classList.toggle("hidden",!logged);
 
  if(user){
+
   document.getElementById("userEmail").textContent = "Logged in: " + user.email;
+
   document.getElementById("businessFormPanel").classList.toggle("hidden",!user.emailVerified);
+
  }else{
+
   document.getElementById("businessFormPanel").classList.add("hidden");
+
  }
 }
 
 onAuthStateChanged(auth,async user=>{
+
  if(user){
+
   await reload(user);
   updateAccountView(user);
+
  }else{
+
   updateAccountView(null);
+
  }
 });
 
 document.getElementById("businessForm").addEventListener("submit",async function(e){
+
  e.preventDefault();
 
  const user = auth.currentUser;
+
  if(!user || !user.emailVerified){
   showMessage("Business பதிவு செய்ய Email verify செய்து Login செய்யுங்கள்.");
   return;
  }
 
  const business = {
+
   businessName: document.getElementById("businessName").value.trim(),
   category: document.getElementById("category").value,
   phone: document.getElementById("phone").value.trim(),
   address: document.getElementById("address").value.trim(),
   whatsapp: document.getElementById("whatsapp").value.trim(),
   description: document.getElementById("description").value.trim(),
+
   ownerUid: user.uid,
   ownerEmail: user.email,
   status: "pending",
   createdAt: serverTimestamp()
+
  };
 
  try{
+
   await addDoc(collection(db,"businesses"),business);
+
   showMessage("உங்கள் Business பதிவு வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது. Admin Approval காத்திருக்கிறது.");
+
   this.reset();
+
  }catch(error){
+
   showMessage("Database Error: " + error.message);
+
  }
 });
 
 async function loadApprovedBusinesses(){
+
  const grid = document.getElementById("businessGrid");
 
  try{
+
   const q = query(
    collection(db,"businesses"),
    where("status","==","approved")
   );
 
   const snapshot = await getDocs(q);
+
   grid.innerHTML = "";
 
   if(snapshot.empty){
@@ -337,6 +421,7 @@ async function loadApprovedBusinesses(){
   }
 
   snapshot.forEach(doc=>{
+
    const b = doc.data();
 
    const card = document.createElement("div");
@@ -357,15 +442,20 @@ async function loadApprovedBusinesses(){
    card.append(title, category, address, phone);
 
    if(b.description){
+
     const description = document.createElement("p");
     description.textContent = "ℹ️ " + b.description;
+
     card.appendChild(description);
+
    }
 
    if(b.whatsapp){
+
     const whatsappNumber = b.whatsapp.replace(/\D/g, "");
 
     const whatsappLink = document.createElement("a");
+
     whatsappLink.href = "https://wa.me/" + whatsappNumber;
     whatsappLink.target = "_blank";
     whatsappLink.rel = "noopener noreferrer";
@@ -381,14 +471,18 @@ async function loadApprovedBusinesses(){
     whatsappLink.style.marginTop = "10px";
 
     card.appendChild(whatsappLink);
+
    }
 
    grid.appendChild(card);
+
   });
 
  }catch(error){
+
   grid.innerHTML = "<p>Business listings ஏற்ற முடியவில்லை.</p>";
   console.error(error);
+
  }
 }
 
@@ -398,14 +492,20 @@ loadApprovedBusinesses();
 
 <script>
 let language="ta";
+
 function toggleLanguage(){
+
  language=language==="ta"?"en":"ta";
+
  document.querySelectorAll("[data-ta]").forEach(el=>{
   el.textContent=el.getAttribute("data-"+language);
  });
+
  document.querySelector(".lang").textContent=language==="ta"?"English":"தமிழ்";
+
  document.documentElement.lang=language;
 }
 </script>
+
 </body>
 </html>
