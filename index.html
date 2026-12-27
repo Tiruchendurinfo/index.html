@@ -50,10 +50,15 @@ label{font-weight:bold;font-size:14px}
 .business-card{text-align:left}
 .business-card h3{margin:5px 0}
 .hidden{display:none!important}
-.small{font-size:13px;color:#777}
+.small{font-size:13px;color:#777;line-height:1.5}
 .dashboard-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
 .dashboard-links a{flex:1;min-width:180px;text-align:center;background:#76283a;color:white;text-decoration:none;padding:12px;border-radius:7px;font-weight:bold}
 .dashboard-links a:hover{background:#4e1727}
+.business-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.business-photos img{width:100%;height:155px;object-fit:cover;border-radius:8px;background:#eee}
+.location-link{display:inline-block;background:#fff1df;color:#76283a;padding:10px 13px;border-radius:7px;text-decoration:none;font-weight:bold;margin:8px 0}
+.location-link:hover{background:#f5dfc3}
+.upload-note{background:#f7f0df;padding:10px;border-radius:7px;margin:5px 0 12px}
 @media(max-width:650px){
  header{justify-content:center;text-align:center}
  nav{justify-content:center;gap:12px}
@@ -61,6 +66,7 @@ label{font-weight:bold;font-size:14px}
  .temple{grid-template-columns:1fr}
  .container{padding:30px 5%}
  .dashboard-links{flex-direction:column}
+ .business-photos img{height:125px}
 }
 </style>
 </head>
@@ -203,7 +209,22 @@ label{font-weight:bold;font-size:14px}
    <label>Business Description</label>
    <textarea id="description" maxlength="500" placeholder="Tell customers about your business"></textarea>
 
-   <button class="form-btn" type="submit">Submit Business for Approval</button>
+   <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+
+   <h3 style="color:#76283a">Google Maps Location</h3>
+   <label>Google Maps Link</label>
+   <input id="googleMapsLink" type="url" placeholder="Paste your Google Maps location link">
+   <p class="small">Google Maps-ல் உங்கள் கடையின் Location திறந்து Share → Copy Link செய்து இங்கே paste செய்யவும்.</p>
+
+   <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+
+   <h3 style="color:#76283a">Business Photos / வணிக புகைப்படங்கள்</h3>
+   <label>Upload Business Photos (Maximum 2)</label>
+   <input id="businessPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+   <div class="upload-note small">JPG, PNG, WebP மட்டும். ஒவ்வொரு படமும் அதிகபட்சம் 5 MB. மொத்தம் 2 படங்கள் வரை.</div>
+   <div id="selectedPhotoInfo" class="small">No photos selected.</div>
+
+   <button class="form-btn" type="submit" id="submitBusinessBtn">Submit Business for Approval</button>
   </form>
  </div>
 
@@ -256,9 +277,105 @@ const db = getFirestore(app);
 
 const message = document.getElementById("authMessage");
 
+// Cloudinary settings
+const CLOUDINARY_CLOUD_NAME = "c39qcbqs";
+const CLOUDINARY_UPLOAD_PRESET = "tiruchendur_business_images";
+
 function showMessage(text){
  message.textContent = text;
 }
+
+function normalizeImages(images){
+ if(!Array.isArray(images)) return [];
+
+ return images.map(item=>{
+  if(typeof item === "string"){
+   return {url:item,publicId:""};
+  }
+
+  return {
+   url:item?.url || "",
+   publicId:item?.publicId || item?.public_id || ""
+  };
+ }).filter(item=>item.url);
+}
+
+function validateMapsLink(value){
+ if(!value) return true;
+
+ try{
+  const url = new URL(value);
+  return ["http:","https:"].includes(url.protocol);
+ }catch{
+  return false;
+}
+
+}
+
+async function uploadBusinessPhoto(file){
+
+ const allowedTypes = ["image/jpeg","image/png","image/webp"];
+
+ if(!allowedTypes.includes(file.type)){
+  throw new Error("JPG, PNG அல்லது WebP படங்களை மட்டும் Upload செய்யவும்.");
+ }
+
+ if(file.size > 5 * 1024 * 1024){
+  throw new Error("ஒவ்வொரு படமும் 5 MB அல்லது அதற்குக் குறைவாக இருக்க வேண்டும்.");
+ }
+
+ const formData = new FormData();
+ formData.append("file",file);
+ formData.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+
+ const response = await fetch(
+  `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+  {
+   method:"POST",
+   body:formData
+  }
+ );
+
+ const result = await response.json();
+
+ if(!response.ok){
+  throw new Error(result.error?.message || "Photo upload failed.");
+ }
+
+ return {
+  url:result.secure_url,
+  publicId:result.public_id
+ };
+}
+
+document.getElementById("businessPhotos").addEventListener("change",function(){
+
+ const files = Array.from(this.files || []);
+ const info = document.getElementById("selectedPhotoInfo");
+
+ if(files.length > 2){
+  this.value = "";
+  info.textContent = "அதிகபட்சம் 2 படங்கள் மட்டுமே தேர்வு செய்யலாம்.";
+  return;
+ }
+
+ for(const file of files){
+
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+   this.value = "";
+   info.textContent = "JPG, PNG அல்லது WebP படங்களை மட்டும் தேர்வு செய்யவும்.";
+   return;
+  }
+
+  if(file.size > 5 * 1024 * 1024){
+   this.value = "";
+   info.textContent = "ஒவ்வொரு படமும் 5 MB-க்குள் இருக்க வேண்டும்.";
+   return;
+  }
+ }
+
+ info.textContent = files.length + " photo(s) selected.";
+});
 
 window.registerAccount = async function(){
 
@@ -363,39 +480,78 @@ document.getElementById("businessForm").addEventListener("submit",async function
  e.preventDefault();
 
  const user = auth.currentUser;
+ const submitBtn = document.getElementById("submitBusinessBtn");
 
  if(!user || !user.emailVerified){
   showMessage("Business பதிவு செய்ய Email verify செய்து Login செய்யுங்கள்.");
   return;
  }
 
- const business = {
+ const mapsLink = document.getElementById("googleMapsLink").value.trim();
 
-  businessName: document.getElementById("businessName").value.trim(),
-  category: document.getElementById("category").value,
-  phone: document.getElementById("phone").value.trim(),
-  address: document.getElementById("address").value.trim(),
-  whatsapp: document.getElementById("whatsapp").value.trim(),
-  description: document.getElementById("description").value.trim(),
+ if(!validateMapsLink(mapsLink)){
+  showMessage("சரியான Google Maps URL கொடுக்கவும்.");
+  return;
+ }
 
-  ownerUid: user.uid,
-  ownerEmail: user.email,
-  status: "pending",
-  createdAt: serverTimestamp()
+ const files = Array.from(document.getElementById("businessPhotos").files || []);
 
- };
+ if(files.length > 2){
+  showMessage("அதிகபட்சம் 2 படங்கள் மட்டுமே Upload செய்யலாம்.");
+  return;
+ }
+
+ submitBtn.disabled = true;
 
  try{
 
+  const uploadedImages = [];
+
+  for(let i=0;i<files.length;i++){
+
+   submitBtn.textContent = `Uploading photo ${i+1}...`;
+
+   const uploaded = await uploadBusinessPhoto(files[i]);
+   uploadedImages.push(uploaded);
+
+  }
+
+  submitBtn.textContent = "Submitting business...";
+
+  const business = {
+
+   businessName: document.getElementById("businessName").value.trim(),
+   category: document.getElementById("category").value,
+   phone: document.getElementById("phone").value.trim(),
+   address: document.getElementById("address").value.trim(),
+   whatsapp: document.getElementById("whatsapp").value.trim(),
+   description: document.getElementById("description").value.trim(),
+
+   googleMapsLink: mapsLink,
+   images: uploadedImages,
+
+   ownerUid: user.uid,
+   ownerEmail: user.email,
+   status: "pending",
+   createdAt: serverTimestamp()
+
+  };
+
   await addDoc(collection(db,"businesses"),business);
 
-  showMessage("உங்கள் Business பதிவு வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது. Admin Approval காத்திருக்கிறது.");
+  showMessage("உங்கள் Business மற்றும் புகைப்படங்கள் வெற்றிகரமாக சமர்ப்பிக்கப்பட்டன. Admin Approval காத்திருக்கிறது.");
 
   this.reset();
+  document.getElementById("selectedPhotoInfo").textContent = "No photos selected.";
 
  }catch(error){
 
-  showMessage("Database Error: " + error.message);
+  showMessage("Business submission error: " + error.message);
+
+ }finally{
+
+  submitBtn.disabled = false;
+  submitBtn.textContent = "Submit Business for Approval";
 
  }
 });
@@ -420,9 +576,9 @@ async function loadApprovedBusinesses(){
    return;
   }
 
-  snapshot.forEach(doc=>{
+  snapshot.forEach(item=>{
 
-   const b = doc.data();
+   const b = item.data();
 
    const card = document.createElement("div");
    card.className = "card business-card";
@@ -433,13 +589,49 @@ async function loadApprovedBusinesses(){
    const category = document.createElement("p");
    category.textContent = "Category: " + (b.category || "");
 
+   const photos = normalizeImages(b.images);
+
+   if(photos.length){
+
+    const photoGrid = document.createElement("div");
+    photoGrid.className = "business-photos";
+
+    photos.slice(0,2).forEach(photo=>{
+
+     const img = document.createElement("img");
+     img.src = photo.url;
+     img.alt = (b.businessName || "Business") + " photo";
+     img.loading = "lazy";
+
+     photoGrid.appendChild(img);
+
+    });
+
+    card.appendChild(photoGrid);
+
+   }
+
    const address = document.createElement("p");
    address.textContent = "📍 " + (b.address || "");
 
    const phone = document.createElement("p");
    phone.textContent = "📞 " + (b.phone || "");
 
-   card.append(title, category, address, phone);
+   card.append(title,category,address,phone);
+
+   if(b.googleMapsLink && validateMapsLink(b.googleMapsLink)){
+
+    const locationLink = document.createElement("a");
+
+    locationLink.href = b.googleMapsLink;
+    locationLink.target = "_blank";
+    locationLink.rel = "noopener noreferrer";
+    locationLink.className = "location-link";
+    locationLink.textContent = "📍 View Location";
+
+    card.appendChild(locationLink);
+
+   }
 
    if(b.description){
 
@@ -457,55 +649,4 @@ async function loadApprovedBusinesses(){
     const whatsappLink = document.createElement("a");
 
     whatsappLink.href = "https://wa.me/" + whatsappNumber;
-    whatsappLink.target = "_blank";
-    whatsappLink.rel = "noopener noreferrer";
-    whatsappLink.textContent = "Chat on WhatsApp";
-
-    whatsappLink.style.display = "inline-block";
-    whatsappLink.style.background = "#25D366";
-    whatsappLink.style.color = "white";
-    whatsappLink.style.padding = "10px 15px";
-    whatsappLink.style.borderRadius = "7px";
-    whatsappLink.style.textDecoration = "none";
-    whatsappLink.style.fontWeight = "bold";
-    whatsappLink.style.marginTop = "10px";
-
-    card.appendChild(whatsappLink);
-
-   }
-
-   grid.appendChild(card);
-
-  });
-
- }catch(error){
-
-  grid.innerHTML = "<p>Business listings ஏற்ற முடியவில்லை.</p>";
-  console.error(error);
-
- }
-}
-
-loadApprovedBusinesses();
-
-</script>
-
-<script>
-let language="ta";
-
-function toggleLanguage(){
-
- language=language==="ta"?"en":"ta";
-
- document.querySelectorAll("[data-ta]").forEach(el=>{
-  el.textContent=el.getAttribute("data-"+language);
- });
-
- document.querySelector(".lang").textContent=language==="ta"?"English":"தமிழ்";
-
- document.documentElement.lang=language;
-}
-</script>
-
-</body>
-</html>
+    wha
