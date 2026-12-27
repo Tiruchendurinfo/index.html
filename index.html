@@ -649,4 +649,70 @@ async function loadApprovedBusinesses(){
     const whatsappLink = document.createElement("a");
 
     whatsappLink.href = "https://wa.me/" + whatsappNumber;
-    wha
+       whatsappLink.href = "https://wa.me/" + whatsappNumber;
+   whatsappLink.target = "_blank";
+   whatsappLink.rel = "noopener noreferrer";
+   whatsappLink.textContent = "WhatsApp Contact";
+   whatsappLink.style.display = "inline-block";
+   whatsappLink.style.background = "#e8f7ed";
+   whatsappLink.style.color = "#16813c";
+   whatsappLink.style.padding = "10px 13px";
+   whatsappLink.style.borderRadius = "7px";
+   whatsappLink.style.textDecoration = "none";
+   whatsappLink.style.fontWeight = "bold";
+
+   card.appendChild(whatsappLink);
+
+  }
+
+  grid.appendChild(card);
+
+  });
+
+ }catch(error){
+
+  console.error("Business loading error:",error);
+
+  grid.innerHTML =
+   "<p>வணிக விவரங்களை ஏற்ற முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.</p>";
+
+ }
+}
+
+// Load approved businesses
+loadApprovedBusinesses();
+
+// Language toggle
+window.toggleLanguage = function(){
+
+ const elements = document.querySelectorAll("[data-ta][data-en]");
+
+ const currentLanguage = document.documentElement.lang;
+
+ if(currentLanguage === "ta"){
+
+  document.documentElement.lang = "en";
+
+  elements.forEach(element=>{
+   element.textContent = element.dataset.en;
+  });
+
+  document.querySelector(".lang").textContent = "தமிழ்";
+
+ }else{
+
+  document.documentElement.lang = "ta";
+
+  elements.forEach(element=>{
+   element.textContent = element.dataset.ta;
+  });
+
+  document.querySelector(".lang").textContent = "English";
+
+ }
+
+};
+</script>
+
+</body>
+</html>
