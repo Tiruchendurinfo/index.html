@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Owner Dashboard | Tiruchendur Info</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f1ec;color:#292321;font-family:Arial,sans-serif}
+header{background:#651d2b;color:#fff;padding:20px 16px;text-align:center}
+header h1{margin:0 0 6px;font-size:23px}
+header p{margin:0;color:#f4d9b0;font-size:14px}
+main{max-width:850px;margin:22px auto;padding:0 14px}
+.card{background:#fff;border:1px solid #eadfd7;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #32120b0c}
+h2{font-size:19px;margin:0 0 14px;color:#651d2b}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #d8cbc2;border-radius:8px;font-size:15px;background:#fff}
+textarea{min-height:85px;resize:vertical}
+label{font-size:14px;font-weight:bold}
+button{border:0;border-radius:8px;padding:11px 16px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:#8b2638;color:#fff}
+.secondary{background:#eee4df;color:#49232a}
+.success{background:#e5f5e9;color:#17652b}
+.danger{background:#fde9e8;color:#9a2525}
+.hidden{display:none!important}
+.message{padding:11px;border-radius:8px;margin:10px 0;font-size:14px;white-space:pre-wrap}
+.error{background:#fde9e8;color:#9a2525}
+.info{background:#fff4d8;color:#76520a}
+.business{border:1px solid #eadfd7;border-radius:11px;padding:14px;margin:12px 0}
+.business h3{margin:0 0 8px;color:#651d2b}
+.meta{font-size:13px;color:#6e625c;line-height:1.6}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold;margin:5px 0 10px}
+.pending{background:#fff1c9;color:#805600}
+.approved{background:#e0f4e5;color:#17652b}
+.rejected{background:#fde4e4;color:#a02020}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.small{font-size:12px;color:#766b65;line-height:1.5}
+footer{text-align:center;color:#756b66;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>திருச்செந்தூர் தகவல் மையம்</h1>
+  <p>Tiruchendur Info · Business Owner Dashboard</p>
+</header>
+<main>
+  <section id="loginCard" class="card">
+    <h2>Owner Login / உரிமையாளர் உள்நுழைவு</h2>
+    <div id="loginMessage" class="message hidden"></div>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="email" type="email" autocomplete="username" required placeholder="Your registered email">
+      <label>Password</label>
+      <input id="password" type="password" autocomplete="current-password" required placeholder="Password">
+      <button class="primary" type="submit" id="loginBtn">Login</button>
+    </form>
+    <p class="small">Use the same verified Email and Password that you used when registering your business.</p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div><h2 style="margin-bottom:5px">My Businesses / எனது வணிகங்கள்</h2><div id="userEmail" class="small"></div></div>
+        <button id="logoutBtn" class="secondary" type="button">Logout</button>
+      </div>
+      <div id="pageMessage" class="message hidden"></div>
+      <button id="refreshBtn" class="secondary" type="button">Refresh Listings</button>
+      <div id="businessList"></div>
+    </div>
+
+    <section id="editCard" class="card hidden">
+      <h2>Edit Business / வணிக விவரங்களை மாற்று</h2>
+      <div class="message info">You can edit your business details. Approval status is controlled only by the Admin.</div>
+      <div id="editMessage" class="message hidden"></div>
+      <form id="editForm">
+        <input type="hidden" id="editId">
+        <label>Business Name</label><input id="editName" required maxlength="100">
+        <label>Category</label>
+        <select id="editCategory" required>
+          <option value="">Select Category</option>
+          <option>Jewellery</option><option>Textiles</option><option>Hotel</option>
+          <option>Restaurant</option><option>Medical Shop</option><option>Travel / Taxi</option>
+          <option>Shopping</option><option>Other</option>
+        </select>
+        <label>Phone</label><input id="editPhone" required type="tel" maxlength="20">
+        <label>Address</label><textarea id="editAddress" required maxlength="300"></textarea>
+        <label>WhatsApp Number</label><input id="editWhatsapp" type="tel" maxlength="20">
+        <label>Description</label><textarea id="editDescription" maxlength="1000"></textarea>
+        <div class="actions">
+          <button class="primary" type="submit" id="saveBtn">Save Changes</button>
+          <button class="secondary" type="button" id="cancelEditBtn">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </section>
+</main>
+<footer>© Tiruchendur Info · Business Owner Dashboard</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  getFirestore, collection, query, where, getDocs, doc, updateDoc
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCYc3U7gK40fQLXhN7NMQXNy9EAX12n-Bk",
+  authDomain: "tiruchendur-info.firebaseapp.com",
+  projectId: "tiruchendur-info",
+  storageBucket: "tiruchendur-info.firebasestorage.app",
+  messagingSenderId: "273614523346",
+  appId: "1:273614523346:web:2b5341da6fccf864df560b"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+function showMessage(id, text, type="info") {
+  const el = $(id); el.textContent = text; el.className = "message " + type;
+}
+function clearMessage(id) { $(id).className = "message hidden"; }
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); clearMessage("loginMessage");
+  $("loginBtn").disabled = true; $("loginBtn").textContent = "Please wait...";
+  try {
+    const credential = await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    if (!credential.user.emailVerified) {
+      await signOut(auth);
+      showMessage("loginMessage", "Please verify your email before logging in. Check your inbox or Spam folder.", "error");
+    }
+  } catch (error) {
+    showMessage("loginMessage", error.message, "error");
+  } finally {
+    $("loginBtn").disabled = false; $("loginBtn").textContent = "Login";
+  }
+});
+
+onAuthStateChanged(auth, async user => {
+  if (user && user.emailVerified) {
+    $("loginCard").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    $("userEmail").textContent = user.email || "";
+    await loadBusinesses(user.uid);
+  } else {
+    $("dashboard").classList.add("hidden");
+    $("loginCard").classList.remove("hidden");
+  }
+});
+
+async function loadBusinesses(uid) {
+  $("businessList").innerHTML = "<p>Loading your businesses...</p>";
+  clearMessage("pageMessage");
+  try {
+    const q = query(collection(db, "businesses"), where("ownerUid", "==", uid));
+    const snapshot = await getDocs(q);
+    $("businessList").innerHTML = "";
+    if (snapshot.empty) {
+      $("businessList").innerHTML = "<p>No business registrations found for this account.</p>";
+      return;
+    }
+    snapshot.forEach(item => {
+      const b = item.data();
+      const status = ["pending","approved","rejected"].includes(b.status) ? b.status : "pending";
+      const card = document.createElement("div");
+      card.className = "business";
+      const title = document.createElement("h3"); title.textContent = b.businessName || "Business";
+      const badge = document.createElement("span"); badge.className = "status " + status;
+      badge.textContent = status.toUpperCase();
+      const meta = document.createElement("div"); meta.className = "meta";
+      meta.textContent = `${b.category || ""} · ${b.phone || ""}\n${b.address || ""}`;
+      const desc = document.createElement("p"); desc.textContent = b.description || "";
+      const edit = document.createElement("button"); edit.className = "primary"; edit.type = "button"; edit.textContent = "Edit Details";
+      edit.addEventListener("click", () => openEditor(item.id, b));
+      card.append(title, badge, meta, desc, edit);
+      $("businessList").append(card);
+    });
+  } catch (error) {
+    showMessage("pageMessage", "Could not load your businesses: " + error.message, "error");
+  }
+}
+
+function openEditor(id, b) {
+  $("editId").value = id;
+  $("editName").value = b.businessName || "";
+  $("editCategory").value = b.category || "";
+  $("editPhone").value = b.phone || "";
+  $("editAddress").value = b.address || "";
+  $("editWhatsapp").value = b.whatsapp || "";
+  $("editDescription").value = b.description || "";
+  clearMessage("editMessage");
+  $("editCard").classList.remove("hidden");
+  $("editCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+$("editForm").addEventListener("submit", async e => {
+  e.preventDefault(); clearMessage("editMessage");
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) {
+    showMessage("editMessage", "Please log in with your verified account again.", "error"); return;
+  }
+  $("saveBtn").disabled = true; $("saveBtn").textContent = "Saving...";
+  try {
+    const businessRef = doc(db, "businesses", $("editId").value);
+    await updateDoc(businessRef, {
+      businessName: $("editName").value.trim(),
+      category: $("editCategory").value,
+      phone: $("editPhone").value.trim(),
+      address: $("editAddress").value.trim(),
+      whatsapp: $("editWhatsapp").value.trim(),
+      description: $("editDescription").value.trim()
+    });
+    showMessage("editMessage", "Business details updated successfully.", "info");
+    await loadBusinesses(user.uid);
+    $("editCard").classList.add("hidden");
+  } catch (error) {
+    showMessage("editMessage", "Could not save changes: " + error.message, "error");
+  } finally {
+    $("saveBtn").disabled = false; $("saveBtn").textContent = "Save Changes";
+  }
+});
+
+$("cancelEditBtn").addEventListener("click", () => $("editCard").classList.add("hidden"));
+$("refreshBtn").addEventListener("click", () => {
+  if (auth.currentUser) loadBusinesses(auth.currentUser.uid);
+});
+$("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+});
+</script>
+</body>
+</html>
