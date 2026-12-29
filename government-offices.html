@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Tiruchendur Info public services directory">
+<title>அரசு அலுவலகங்கள் | Tiruchendur Info</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#faf8f4;color:#28221d}
+header{background:#651d2d;color:#fff;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{color:#f3cf78;font-weight:bold;font-size:21px;text-decoration:none}nav a{color:white;text-decoration:none;margin-left:14px}
+main{max-width:1050px;margin:30px auto;padding:0 18px}.back{color:#76283a;text-decoration:none;font-weight:bold}
+h1{color:#651d2d;margin:18px 0 8px}.intro{line-height:1.7;color:#5e554f}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}input,select{padding:12px;border:1px solid #d8cec4;border-radius:8px;font-size:15px;background:white;flex:1;min-width:200px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
+.card{background:white;border:1px solid #e9e0d7;border-radius:12px;padding:18px;box-shadow:0 3px 12px #3820180b}
+.card h2{font-size:19px;color:#651d2d;margin:0 0 8px}.muted{color:#71675f;line-height:1.6}.tag{display:inline-block;background:#f5ead5;color:#65451b;padding:4px 9px;border-radius:20px;font-size:12px}
+.card a{display:inline-block;margin:7px 10px 0 0;color:#76283a;font-weight:bold;text-decoration:none}
+.empty{background:#fff;border:1px dashed #cbb9a8;border-radius:12px;padding:24px;line-height:1.7}
+footer{text-align:center;padding:25px;background:#35151d;color:#fff;margin-top:45px;font-size:13px}
+button{border:0;background:#d5ad5b;color:#35151d;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html">TIRUCHENDUR INFO</a><nav><a href="index.html">Home</a><a href="index.html#business">Businesses</a></nav><button onclick="toggleLanguage()">English</button></header>
+<main>
+<a class="back" href="index.html">← முகப்புப் பக்கம் / Back to Home</a>
+<h1 data-ta="அரசு அலுவலகங்கள்" data-en="Government Offices">அரசு அலுவலகங்கள்</h1>
+<p class="intro" data-ta="அலுவலகத்தின் பெயர், துறை, சேவை நேரம், முகவரி மற்றும் தொலைபேசி விவரங்களை இங்கே சேர்க்கலாம்." data-en="Find office departments, public services, working hours, addresses and phone numbers.">அலுவலகத்தின் பெயர், துறை, சேவை நேரம், முகவரி மற்றும் தொலைபேசி விவரங்களை இங்கே சேர்க்கலாம்.</p>
+<div class="controls"><input id="search" type="search" placeholder="பெயர் / ஊர் / முகவரி தேடுக"><select id="area"><option value="">அனைத்து பகுதிகளும் / All areas</option><option>திருச்செந்தூர்</option><option>காயல்பட்டினம்</option><option>ஆறுமுகநேரி</option><option>ஆத்தூர்</option><option>மற்ற பகுதிகள்</option></select></div>
+<div id="results" class="cards"></div>
+<p class="muted" id="count"></p>
+</main>
+<footer>© 2026 Tiruchendur Info · தகவல்களைப் பயன்படுத்தும் முன் சம்பந்தப்பட்ட அலுவலகம் / நிறுவனத்திடம் உறுதிப்படுத்தவும்.</footer>
+<script>
+const entries = [];
+const results=document.getElementById('results'), search=document.getElementById('search'), area=document.getElementById('area');
+function render(){
+ const q=search.value.trim().toLocaleLowerCase();
+ const filtered=entries.filter(x=>(!q||[x.name,x.area,x.address,x.details].join(' ').toLocaleLowerCase().includes(q))&&(!area.value||x.area===area.value));
+ results.innerHTML='';
+ if(!filtered.length){results.innerHTML='<div class="empty">இந்தப் பிரிவுக்கான உறுதிப்படுத்தப்பட்ட பதிவுகள் இன்னும் சேர்க்கப்படவில்லை. சரிபார்க்கப்பட்ட விவரங்கள் கிடைத்ததும் இங்கே வெளியிடப்படும்.<br><b>No verified listings have been added yet.</b></div>';}
+ filtered.forEach(x=>{
+  const c=document.createElement('article');c.className='card';
+  const h=document.createElement('h2');h.textContent=x.name;c.appendChild(h);
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=x.area;c.appendChild(tag);
+  const d=document.createElement('p');d.className='muted';d.textContent=x.details||'';c.appendChild(d);
+  if(x.address){const a=document.createElement('p');a.className='muted';a.textContent='📍 '+x.address;c.appendChild(a);}
+  if(x.phone){const p=document.createElement('p');p.textContent='☎ '+x.phone;c.appendChild(p);}
+  if(x.phone){const a=document.createElement('a');a.href='tel:'+x.phone.replace(/[^+0-9]/g,'');a.textContent='அழைக்க / Call';c.appendChild(a);}
+  if(x.maps){const a=document.createElement('a');a.href=x.maps;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Google Maps';c.appendChild(a);}
+  results.appendChild(c);
+ });
+ document.getElementById('count').textContent=filtered.length+' பதிவுகள் / listings';
+}
+search.addEventListener('input',render);area.addEventListener('change',render);render();
+function toggleLanguage(){
+ const en=document.documentElement.lang==='ta';document.documentElement.lang=en?'en':'ta';
+ document.querySelectorAll('[data-ta][data-en]').forEach(e=>e.textContent=en?e.dataset.en:e.dataset.ta);
+ document.querySelector('header button').textContent=en?'தமிழ்':'English';
+}
+</script>
+</body></html>
