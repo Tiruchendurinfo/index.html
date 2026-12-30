@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -28,7 +29,21 @@ button{cursor:pointer;border:0;border-radius:7px;padding:11px 15px;font-weight:b
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .small{font-size:13px;color:#666}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:650px){.row{grid-template-columns:1fr}header{justify-content:center}}
+.target-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:10px 0}
+.target-pages label,.home-option{
+  display:flex;align-items:center;gap:9px;
+  background:#faf8f4;border:1px solid #eadfce;
+  border-radius:7px;padding:11px;margin:0;
+  font-weight:normal;cursor:pointer
+}
+.target-pages input,.home-option input{
+  width:18px;height:18px;margin:0;flex-shrink:0
+}
+.section-label{margin-top:18px}
+@media(max-width:650px){
+ .row{grid-template-columns:1fr}
+ header{justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -39,13 +54,16 @@ button{cursor:pointer;border:0;border-radius:7px;padding:11px 15px;font-weight:b
     <button id="logoutBtn" class="secondary hidden">Logout</button>
   </div>
 </header>
+
 <main>
   <section class="panel" id="loginPanel">
     <h2>Admin Login</h2>
     <p class="small">Admin account மட்டும் உள்நுழைய முடியும்.</p>
     <div id="loginMessage" class="status">Admin Email மற்றும் Password கொடுக்கவும்.</div>
-    <label>Email</label><input id="email" type="email" autocomplete="username">
-    <label>Password</label><input id="password" type="password" autocomplete="current-password">
+    <label>Email</label>
+    <input id="email" type="email" autocomplete="username">
+    <label>Password</label>
+    <input id="password" type="password" autocomplete="current-password">
     <button id="loginBtn" class="primary">Login</button>
   </section>
 
@@ -53,17 +71,28 @@ button{cursor:pointer;border:0;border-radius:7px;padding:11px 15px;font-weight:b
     <div class="panel">
       <h2 id="formHeading">புதிய பதிவு உருவாக்கு</h2>
       <div id="dashboardMessage" class="status">Post Management தயாராக உள்ளது.</div>
+
       <form id="postForm">
         <label>தலைப்பு (தமிழ்) *</label>
         <input id="titleTa" required maxlength="140" placeholder="தமிழ் தலைப்பு">
+
         <label>Title (English)</label>
         <input id="titleEn" maxlength="140" placeholder="English title">
+
         <div class="row">
-          <div><label>உள்ளடக்கம் (தமிழ்) *</label><textarea id="bodyTa" required placeholder="தமிழில் செய்தி / தகவல்"></textarea></div>
-          <div><label>Content (English)</label><textarea id="bodyEn" placeholder="English content"></textarea></div>
+          <div>
+            <label>உள்ளடக்கம் (தமிழ்) *</label>
+            <textarea id="bodyTa" required placeholder="தமிழில் செய்தி / தகவல்"></textarea>
+          </div>
+          <div>
+            <label>Content (English)</label>
+            <textarea id="bodyEn" placeholder="English content"></textarea>
+          </div>
         </div>
+
         <label>பட URL (விருப்பம்)</label>
         <input id="imageUrl" type="url" placeholder="https://...">
+
         <label>வகை</label>
         <select id="category">
           <option value="news">செய்திகள் / News</option>
@@ -71,11 +100,30 @@ button{cursor:pointer;border:0;border-radius:7px;padding:11px 15px;font-weight:b
           <option value="event">நிகழ்ச்சி / Event</option>
           <option value="general">பொது தகவல் / General</option>
         </select>
+
         <label>வெளியீட்டு நிலை</label>
         <select id="postStatus">
           <option value="draft">Draft — வரைவு</option>
           <option value="published">Published — வெளியிடு</option>
         </select>
+
+        <label class="section-label">எந்தப் பக்கங்களில் இந்தப் பதிவு தெரிய வேண்டும்?</label>
+        <p class="small">தேவையான பக்கங்களைத் தேர்வு செய்யவும். ஒன்றுக்கும் மேற்பட்ட பக்கங்களைத் தேர்வு செய்யலாம்.</p>
+
+        <div class="target-pages">
+          <label><input type="checkbox" name="targetPages" value="banks"> வங்கிகள்</label>
+          <label><input type="checkbox" name="targetPages" value="government-hospitals"> அரசு மருத்துவமனைகள்</label>
+          <label><input type="checkbox" name="targetPages" value="government-offices"> அரசு அலுவலகங்கள்</label>
+          <label><input type="checkbox" name="targetPages" value="government-schools"> அரசுப் பள்ளிகள்</label>
+          <label><input type="checkbox" name="targetPages" value="phc"> PHC</label>
+          <label><input type="checkbox" name="targetPages" value="temple-lodges"> கோவில் தங்குமிடங்கள்</label>
+        </div>
+
+        <label class="home-option">
+          <input type="checkbox" id="showOnHome" checked>
+          முகப்புப் பக்கத்திலும் காட்டவும்
+        </label>
+
         <div class="actions">
           <button type="submit" class="primary" id="saveBtn">Save Post</button>
           <button type="button" class="secondary hidden" id="cancelEditBtn">Cancel Edit</button>
@@ -83,6 +131,7 @@ button{cursor:pointer;border:0;border-radius:7px;padding:11px 15px;font-weight:b
         </div>
       </form>
     </div>
+
     <div class="panel">
       <h2>அனைத்து பதிவுகள் / All Posts</h2>
       <div id="postsList" class="grid"></div>
@@ -92,8 +141,14 @@ button{cursor:pointer;border:0;border-radius:7px;padding:11px 15px;font-weight:b
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, reload } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, doc, getDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {
+  getAuth,signInWithEmailAndPassword,onAuthStateChanged,
+  signOut,reload
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  getFirestore,collection,addDoc,getDocs,doc,getDoc,
+  updateDoc,deleteDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCYc3U7gK40fQLXhN7NMQXNy9EAX12n-Bk",
@@ -103,59 +158,125 @@ const firebaseConfig = {
   messagingSenderId: "273614523346",
   appId: "1:273614523346:web:2b5341da6fccf864df560b"
 };
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
+
 let editingId = null;
 
-function say(text){ $("dashboardMessage").textContent = text; }
-function showLogin(text){ $("loginMessage").textContent = text; }
-function setView(isAdmin){
-  $("loginPanel").classList.toggle("hidden", isAdmin);
-  $("dashboard").classList.toggle("hidden", !isAdmin);
-  $("logoutBtn").classList.toggle("hidden", !isAdmin);
+function say(text){
+  $("dashboardMessage").textContent = text;
 }
+
+function showLogin(text){
+  $("loginMessage").textContent = text;
+}
+
+function setView(isAdmin){
+  $("loginPanel").classList.toggle("hidden",isAdmin);
+  $("dashboard").classList.toggle("hidden",!isAdmin);
+  $("logoutBtn").classList.toggle("hidden",!isAdmin);
+}
+
 async function verifyAdmin(user){
-  if(!user || !user.emailVerified){ setView(false); return; }
+  if(!user || !user.emailVerified){
+    setView(false);
+    return;
+  }
+
   const snap = await getDoc(doc(db,"admins",user.uid));
+
   if(!snap.exists() || snap.data().role !== "admin"){
-    await signOut(auth); setView(false);
+    await signOut(auth);
+    setView(false);
     showLogin("இந்த கணக்கிற்கு Admin அனுமதி இல்லை.");
     return;
   }
+
   setView(true);
   await loadPosts();
 }
-$("loginBtn").addEventListener("click", async()=>{
-  const email=$("email").value.trim(), password=$("password").value;
-  if(!email || !password){showLogin("Email மற்றும் Password கொடுக்கவும்.");return;}
+
+$("loginBtn").addEventListener("click",async()=>{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  if(!email || !password){
+    showLogin("Email மற்றும் Password கொடுக்கவும்.");
+    return;
+  }
+
   $("loginBtn").disabled=true;
+
   try{
     const result=await signInWithEmailAndPassword(auth,email,password);
     await reload(result.user);
-    if(!result.user.emailVerified){await signOut(auth);showLogin("முதலில் Email verify செய்யவும்.");return;}
+
+    if(!result.user.emailVerified){
+      await signOut(auth);
+      showLogin("முதலில் Email verify செய்யவும்.");
+      return;
+    }
+
     await verifyAdmin(result.user);
-  }catch(e){showLogin("Login பிழை: "+e.message);}
-  finally{$("loginBtn").disabled=false;}
+  }catch(e){
+    showLogin("Login பிழை: "+e.message);
+  }finally{
+    $("loginBtn").disabled=false;
+  }
 });
-onAuthStateChanged(auth, async user=>{
-  if(!user){setView(false);return;}
-  try{await reload(user);await verifyAdmin(user);}
-  catch(e){setView(false);showLogin("Admin சரிபார்ப்பதில் பிழை: "+e.message);}
+
+onAuthStateChanged(auth,async user=>{
+  if(!user){
+    setView(false);
+    return;
+  }
+
+  try{
+    await reload(user);
+    await verifyAdmin(user);
+  }catch(e){
+    setView(false);
+    showLogin("Admin சரிபார்ப்பதில் பிழை: "+e.message);
+  }
 });
+
 $("logoutBtn").addEventListener("click",()=>signOut(auth));
 
+function getSelectedPages(){
+  return Array.from(
+    document.querySelectorAll('input[name="targetPages"]:checked')
+  ).map(input=>input.value);
+}
+
+function setSelectedPages(pages){
+  document.querySelectorAll('input[name="targetPages"]').forEach(input=>{
+    input.checked=Array.isArray(pages) && pages.includes(input.value);
+  });
+}
+
 function clearForm(){
-  editingId=null; $("postForm").reset();
+  editingId=null;
+  $("postForm").reset();
+  setSelectedPages([]);
+  $("showOnHome").checked=true;
   $("formHeading").textContent="புதிய பதிவு உருவாக்கு";
   $("saveBtn").textContent="Save Post";
   $("cancelEditBtn").classList.add("hidden");
 }
+
 $("cancelEditBtn").addEventListener("click",clearForm);
+
 $("postForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  if(!auth.currentUser){say("மீண்டும் Admin Login செய்யவும்.");return;}
+
+  if(!auth.currentUser){
+    say("மீண்டும் Admin Login செய்யவும்.");
+    return;
+  }
+
   const payload={
     titleTa:$("titleTa").value.trim(),
     titleEn:$("titleEn").value.trim(),
@@ -164,14 +285,28 @@ $("postForm").addEventListener("submit",async e=>{
     imageUrl:$("imageUrl").value.trim(),
     category:$("category").value,
     status:$("postStatus").value,
+    targetPages:getSelectedPages(),
+    showOnHome:$("showOnHome").checked,
     updatedAt:serverTimestamp()
   };
-  if(!payload.titleTa || !payload.bodyTa){say("தமிழ் தலைப்பு மற்றும் உள்ளடக்கம் அவசியம்.");return;}
-  if(payload.imageUrl){
-    try{const u=new URL(payload.imageUrl);if(!["http:","https:"].includes(u.protocol))throw new Error();}
-    catch{say("சரியான https:// படம் URL கொடுக்கவும்.");return;}
+
+  if(!payload.titleTa || !payload.bodyTa){
+    say("தமிழ் தலைப்பு மற்றும் உள்ளடக்கம் அவசியம்.");
+    return;
   }
+
+  if(payload.imageUrl){
+    try{
+      const u=new URL(payload.imageUrl);
+      if(!["http:","https:"].includes(u.protocol)) throw new Error();
+    }catch{
+      say("சரியான https:// படம் URL கொடுக்கவும்.");
+      return;
+    }
+  }
+
   $("saveBtn").disabled=true;
+
   try{
     if(editingId){
       await updateDoc(doc(db,"posts",editingId),payload);
@@ -182,48 +317,134 @@ $("postForm").addEventListener("submit",async e=>{
       await addDoc(collection(db,"posts"),payload);
       say("Post சேமிக்கப்பட்டது.");
     }
-    clearForm(); await loadPosts();
-  }catch(err){say("சேமிக்க முடியவில்லை: "+err.message);}
-  finally{$("saveBtn").disabled=false;}
+
+    clearForm();
+    await loadPosts();
+  }catch(err){
+    say("சேமிக்க முடியவில்லை: "+err.message);
+  }finally{
+    $("saveBtn").disabled=false;
+  }
 });
+
 function makeCard(id,p){
-  const card=document.createElement("article");card.className="post";
-  if(p.imageUrl){const img=document.createElement("img");img.src=p.imageUrl;img.alt=p.titleTa||"Post";img.loading="lazy";card.appendChild(img);}
-  const h=document.createElement("h3");h.textContent=p.titleTa||p.titleEn||"Untitled";card.appendChild(h);
-  const meta=document.createElement("p");meta.className="small";meta.textContent=(p.category||"general")+" • "+(p.status||"draft");card.appendChild(meta);
-  const body=document.createElement("p");body.textContent=(p.bodyTa||"").slice(0,220);card.appendChild(body);
-  const actions=document.createElement("div");actions.className="actions";
-  const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";
+  const card=document.createElement("article");
+  card.className="post";
+
+  if(p.imageUrl){
+    const img=document.createElement("img");
+    img.src=p.imageUrl;
+    img.alt=p.titleTa||"Post";
+    img.loading="lazy";
+    card.appendChild(img);
+  }
+
+  const h=document.createElement("h3");
+  h.textContent=p.titleTa||p.titleEn||"Untitled";
+  card.appendChild(h);
+
+  const meta=document.createElement("p");
+  meta.className="small";
+  meta.textContent=(p.category||"general")+" • "+(p.status||"draft");
+  card.appendChild(meta);
+
+  const body=document.createElement("p");
+  body.textContent=(p.bodyTa||"").slice(0,220);
+  card.appendChild(body);
+
+  const destinations=document.createElement("p");
+  destinations.className="small";
+  destinations.textContent="தேர்ந்தெடுத்த பக்கங்கள்: "+
+    ((p.targetPages||[]).join(", ")||"எதுவும் தேர்வு செய்யப்படவில்லை");
+  card.appendChild(destinations);
+
+  const home=document.createElement("p");
+  home.className="small";
+  home.textContent="Homepage: "+(p.showOnHome===false?"இல்லை":"ஆம்");
+  card.appendChild(home);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const edit=document.createElement("button");
+  edit.className="secondary";
+  edit.textContent="Edit";
+
   edit.addEventListener("click",()=>{
     editingId=id;
-    $("titleTa").value=p.titleTa||"";$("titleEn").value=p.titleEn||"";
-    $("bodyTa").value=p.bodyTa||"";$("bodyEn").value=p.bodyEn||"";
-    $("imageUrl").value=p.imageUrl||"";$("category").value=p.category||"general";
+
+    $("titleTa").value=p.titleTa||"";
+    $("titleEn").value=p.titleEn||"";
+    $("bodyTa").value=p.bodyTa||"";
+    $("bodyEn").value=p.bodyEn||"";
+    $("imageUrl").value=p.imageUrl||"";
+    $("category").value=p.category||"general";
     $("postStatus").value=p.status||"draft";
+
+    setSelectedPages(p.targetPages||[]);
+    $("showOnHome").checked=p.showOnHome!==false;
+
     $("formHeading").textContent="பதிவை திருத்து";
-    $("saveBtn").textContent="Update Post";$("cancelEditBtn").classList.remove("hidden");
+    $("saveBtn").textContent="Update Post";
+    $("cancelEditBtn").classList.remove("hidden");
+
     window.scrollTo({top:0,behavior:"smooth"});
   });
-  const del=document.createElement("button");del.className="danger";del.textContent="Delete";
+
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="Delete";
+
   del.addEventListener("click",async()=>{
-    if(!confirm("இந்த பதிவை நிரந்தரமாக நீக்கவா?"))return;
+    if(!confirm("இந்த பதிவை நிரந்தரமாக நீக்கவா?")) return;
+
     del.disabled=true;
-    try{await deleteDoc(doc(db,"posts",id));say("Post நீக்கப்பட்டது.");await loadPosts();}
-    catch(err){say("Delete பிழை: "+err.message);del.disabled=false;}
+
+    try{
+      await deleteDoc(doc(db,"posts",id));
+      say("Post நீக்கப்பட்டது.");
+      await loadPosts();
+    }catch(err){
+      say("Delete பிழை: "+err.message);
+      del.disabled=false;
+    }
   });
-  actions.append(edit,del);card.appendChild(actions);return card;
+
+  actions.append(edit,del);
+  card.appendChild(actions);
+  return card;
 }
+
 async function loadPosts(){
-  $("postsList").replaceChildren();say("Posts ஏற்றப்படுகின்றன...");
+  $("postsList").replaceChildren();
+  say("Posts ஏற்றப்படுகின்றன...");
+
   try{
     const snap=await getDocs(collection(db,"posts"));
-    if(snap.empty){$("postsList").textContent="இதுவரை பதிவுகள் இல்லை.";say("0 Posts");return;}
-    const items=[];snap.forEach(d=>items.push({id:d.id,data:d.data()}));
-    items.sort((a,b)=>(b.data.createdAt?.seconds||0)-(a.data.createdAt?.seconds||0));
-    items.forEach(x=>$("postsList").appendChild(makeCard(x.id,x.data)));
+
+    if(snap.empty){
+      $("postsList").textContent="இதுவரை பதிவுகள் இல்லை.";
+      say("0 Posts");
+      return;
+    }
+
+    const items=[];
+    snap.forEach(d=>items.push({id:d.id,data:d.data()}));
+
+    items.sort((a,b)=>
+      (b.data.createdAt?.seconds||0)-(a.data.createdAt?.seconds||0)
+    );
+
+    items.forEach(x=>{
+      $("postsList").appendChild(makeCard(x.id,x.data));
+    });
+
     say("மொத்தம் "+items.length+" Posts.");
-  }catch(e){say("Posts ஏற்ற முடியவில்லை: "+e.message);}
+  }catch(e){
+    say("Posts ஏற்ற முடியவில்லை: "+e.message);
+  }
 }
+
 $("refreshBtn").addEventListener("click",loadPosts);
 </script>
 </body>
