@@ -1,12 +1,23 @@
-
-<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://tiruchendurinfo.in/</loc></url>
-  <url><loc>https://tiruchendurinfo.in/banks.html</loc></url>
-  <url><loc>https://tiruchendurinfo.in/government-hospitals.html</loc></url>
-  <url><loc>https://tiruchendurinfo.in/government-offices.html</loc></url>
-  <url><loc>https://tiruchendurinfo.in/government-schools.html</loc></url>
-  <url><loc>https://tiruchendurinfo.in/phc.html</loc></url>
-  <url><loc>https://tiruchendurinfo.in/temple-lodges.html</loc></url>
+  <url>
+    <loc>https://tiruchendurinfo.in/</loc>
+  </url>
+  <url>
+    <loc>https://tiruchendurinfo.in/banks.html</loc>
+  </url>
+  <url>
+    <loc>https://tiruchendurinfo.in/government-hospitals.html</loc>
+  </url>
+  <url>
+    <loc>https://tiruchendurinfo.in/government-offices.html</loc>
+  </url>
+  <url>
+    <loc>https://tiruchendurinfo.in/government-schools.html</loc>
+  </url>
+  <url>
+    <loc>https://tiruchendurinfo.in/phc.html</loc>
+  </url>
+  <url>
+    <loc>https://tiruchendurinfo.in/temple-lodges.html</loc>
+  </url>
 </urlset>
-
