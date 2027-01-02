@@ -19,6 +19,13 @@ h1{color:#651d2d;margin:18px 0 8px}.intro{line-height:1.7;color:#5e554f}
 .empty{background:#fff;border:1px dashed #cbb9a8;border-radius:12px;padding:24px;line-height:1.7}
 footer{text-align:center;padding:25px;background:#35151d;color:#fff;margin-top:45px;font-size:13px}
 button{border:0;background:#d5ad5b;color:#35151d;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer}
+
+/* Admin Posts section */
+.admin-posts-section{margin:28px 0 30px;padding:20px;background:#fff;border:1px solid #e9e0d7;border-radius:12px;box-shadow:0 3px 12px #3820180b}
+.admin-posts-section h2{margin:0 0 8px;color:#651d2d;font-size:22px}
+.admin-posts-note{margin:0 0 14px;color:#71675f;line-height:1.6}
+#publicPosts{min-height:24px}
+
 </style>
 </head>
 <body>
@@ -27,6 +34,14 @@ button{border:0;background:#d5ad5b;color:#35151d;border-radius:8px;padding:10px 
 <a class="back" href="index.html">← முகப்புப் பக்கம் / Back to Home</a>
 <h1 data-ta="அரசுப் பள்ளிகள்" data-en="Government Schools">அரசுப் பள்ளிகள்</h1>
 <p class="intro" data-ta="பள்ளியின் பெயர், வகுப்புகள், முகவரி, தொடர்பு மற்றும் Google Maps இடத்தை இங்கே சேர்க்கலாம்." data-en="Find government schools, classes, addresses, contacts and map locations.">பள்ளியின் பெயர், வகுப்புகள், முகவரி, தொடர்பு மற்றும் Google Maps இடத்தை இங்கே சேர்க்கலாம்.</p>
+
+<section class="admin-posts-section" aria-labelledby="adminPostsHeading">
+  <h2 id="adminPostsHeading" data-ta="நிர்வாக அறிவிப்புகள் மற்றும் பதிவுகள்" data-en="Admin Updates and Posts">நிர்வாக அறிவிப்புகள் மற்றும் பதிவுகள்</h2>
+  <p class="admin-posts-note" data-ta="நிர்வாகி இந்தப் பக்கத்திற்காக வெளியிட்ட பதிவுகள் இங்கே காண்பிக்கப்படும்." data-en="Posts published by the administrator for this page will appear here.">நிர்வாகி இந்தப் பக்கத்திற்காக வெளியிட்ட பதிவுகள் இங்கே காண்பிக்கப்படும்.</p>
+  <div id="publicPosts" data-page="government-schools" aria-live="polite">
+    பதிவுகள் ஏற்றப்படுகின்றன...
+  </div>
+</section>
 <div class="controls"><input id="search" type="search" placeholder="பெயர் / ஊர் / முகவரி தேடுக"><select id="area"><option value="">அனைத்து பகுதிகளும் / All areas</option><option>திருச்செந்தூர்</option><option>காயல்பட்டினம்</option><option>ஆறுமுகநேரி</option><option>ஆத்தூர்</option><option>மற்ற பகுதிகள்</option></select></div>
 <div id="results" class="cards"></div>
 <p class="muted" id="count"></p>
@@ -60,4 +75,5 @@ function toggleLanguage(){
  document.querySelector('header button').textContent=en?'தமிழ்':'English';
 }
 </script>
+<script type="module" src="public-posts.js"></script>
 </body></html>
